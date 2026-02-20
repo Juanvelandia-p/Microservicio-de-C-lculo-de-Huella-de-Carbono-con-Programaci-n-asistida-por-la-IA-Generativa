@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EfficiencyFactor.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">carbon-footprint</a> &gt; <a href="index.source.html" class="el_package">com.swnt.carbon.domain.model</a> &gt; <span class="el_source">EfficiencyFactor.java</span></div><h1>EfficiencyFactor.java</h1><pre class="source lang-java linenums">package com.swnt.carbon.domain.model;
+
+import java.math.BigDecimal;
+import java.math.MathContext;
+
+import com.swnt.carbon.domain.exception.InvalidInputException;
+
+public final class EfficiencyFactor {
+
+<span class="fc" id="L10">    private static final BigDecimal MIN_EXCLUSIVE = BigDecimal.ZERO;</span>
+<span class="fc" id="L11">    private static final BigDecimal MAX = new BigDecimal(&quot;100&quot;);</span>
+    private static final String FIELD_NAME = &quot;factorEficiencia&quot;;
+
+    private final BigDecimal value;
+
+<span class="fc" id="L16">    public EfficiencyFactor(BigDecimal value) {</span>
+<span class="pc bpc" id="L17" title="1 of 2 branches missed.">        if (value == null) {</span>
+<span class="nc" id="L18">            throw new InvalidInputException(&quot;Entrada inválida: el campo '&quot; + FIELD_NAME + &quot;' es obligatorio.&quot;);</span>
+        }
+<span class="fc bfc" id="L20" title="All 2 branches covered.">        if (value.compareTo(MIN_EXCLUSIVE) &lt;= 0) {</span>
+<span class="fc" id="L21">            throw new InvalidInputException(&quot;Entrada inválida: '&quot; + FIELD_NAME + &quot;' debe ser mayor que cero. Valor recibido: &quot; + value);</span>
+        }
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        if (value.compareTo(MAX) &gt; 0) {</span>
+<span class="fc" id="L24">            throw new InvalidInputException(&quot;Entrada inválida: '&quot; + FIELD_NAME + &quot;' excede el máximo permitido (&quot; + MAX + &quot;). Valor recibido: &quot; + value);</span>
+        }
+<span class="fc" id="L26">        this.value = value.stripTrailingZeros();</span>
+<span class="fc" id="L27">    }</span>
+
+    public BigDecimal value() {
+<span class="fc" id="L30">        return value;</span>
+    }
+
+    public BigDecimal emissionAdjustment() {
+<span class="fc" id="L34">        return BigDecimal.ONE.divide(value, MathContext.DECIMAL64);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

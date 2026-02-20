@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlobalExceptionHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">carbon-footprint</a> &gt; <a href="index.source.html" class="el_package">com.swnt.carbon.web.error</a> &gt; <span class="el_source">GlobalExceptionHandler.java</span></div><h1>GlobalExceptionHandler.java</h1><pre class="source lang-java linenums">package com.swnt.carbon.web.error;
+
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+
+import com.swnt.carbon.domain.exception.CalculationException;
+import com.swnt.carbon.domain.exception.InvalidInputException;
+import com.swnt.carbon.domain.exception.UnsupportedVehicleTypeException;
+
+import jakarta.servlet.http.HttpServletRequest;
+
+@ControllerAdvice
+<span class="nc" id="L22">public class GlobalExceptionHandler {</span>
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity&lt;ApiErrorResponse&gt; handleBeanValidation(
+            MethodArgumentNotValidException exception,
+            HttpServletRequest request
+    ) {
+<span class="nc" id="L29">        Map&lt;String, String&gt; fieldErrors = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc bnc" id="L30" title="All 2 branches missed.">        for (FieldError fieldError : exception.getBindingResult().getFieldErrors()) {</span>
+<span class="nc" id="L31">            fieldErrors.put(fieldError.getField(), fieldError.getDefaultMessage());</span>
+<span class="nc" id="L32">        }</span>
+
+<span class="nc" id="L34">        ApiErrorResponse error = new ApiErrorResponse(</span>
+<span class="nc" id="L35">                Instant.now(),</span>
+<span class="nc" id="L36">                HttpStatus.BAD_REQUEST.value(),</span>
+<span class="nc" id="L37">                HttpStatus.BAD_REQUEST.getReasonPhrase(),</span>
+                &quot;Error de validación en la solicitud.&quot;,
+<span class="nc" id="L39">                request.getRequestURI(),</span>
+                fieldErrors
+        );
+
+<span class="nc" id="L43">        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);</span>
+    }
+
+        @ExceptionHandler(HttpMessageNotReadableException.class)
+        public ResponseEntity&lt;ApiErrorResponse&gt; handleMalformedRequest(
+                        HttpMessageNotReadableException exception,
+                        HttpServletRequest request
+        ) {
+<span class="nc" id="L51">                ApiErrorResponse error = new ApiErrorResponse(</span>
+<span class="nc" id="L52">                                Instant.now(),</span>
+<span class="nc" id="L53">                                HttpStatus.BAD_REQUEST.value(),</span>
+<span class="nc" id="L54">                                HttpStatus.BAD_REQUEST.getReasonPhrase(),</span>
+                                &quot;Solicitud mal formada: verifique tipos de datos y valores permitidos para tipoVehiculo.&quot;,
+<span class="nc" id="L56">                                request.getRequestURI(),</span>
+<span class="nc" id="L57">                                Map.of()</span>
+                );
+
+<span class="nc" id="L60">                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);</span>
+        }
+
+    @ExceptionHandler({InvalidInputException.class, UnsupportedVehicleTypeException.class})
+    public ResponseEntity&lt;ApiErrorResponse&gt; handleDomainValidation(
+            RuntimeException exception,
+            HttpServletRequest request
+    ) {
+<span class="nc" id="L68">        ApiErrorResponse error = new ApiErrorResponse(</span>
+<span class="nc" id="L69">                Instant.now(),</span>
+<span class="nc" id="L70">                HttpStatus.BAD_REQUEST.value(),</span>
+<span class="nc" id="L71">                HttpStatus.BAD_REQUEST.getReasonPhrase(),</span>
+<span class="nc" id="L72">                exception.getMessage(),</span>
+<span class="nc" id="L73">                request.getRequestURI(),</span>
+<span class="nc" id="L74">                Map.of()</span>
+        );
+
+<span class="nc" id="L77">        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);</span>
+    }
+
+    @ExceptionHandler(CalculationException.class)
+    public ResponseEntity&lt;ApiErrorResponse&gt; handleCalculation(
+            CalculationException exception,
+            HttpServletRequest request
+    ) {
+<span class="nc" id="L85">        ApiErrorResponse error = new ApiErrorResponse(</span>
+<span class="nc" id="L86">                Instant.now(),</span>
+<span class="nc" id="L87">                HttpStatus.INTERNAL_SERVER_ERROR.value(),</span>
+<span class="nc" id="L88">                HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase(),</span>
+<span class="nc" id="L89">                exception.getMessage(),</span>
+<span class="nc" id="L90">                request.getRequestURI(),</span>
+<span class="nc" id="L91">                Map.of()</span>
+        );
+
+<span class="nc" id="L94">        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);</span>
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity&lt;ApiErrorResponse&gt; handleUnexpected(
+            Exception exception,
+            HttpServletRequest request
+    ) {
+<span class="nc" id="L102">        ApiErrorResponse error = new ApiErrorResponse(</span>
+<span class="nc" id="L103">                Instant.now(),</span>
+<span class="nc" id="L104">                HttpStatus.INTERNAL_SERVER_ERROR.value(),</span>
+<span class="nc" id="L105">                HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase(),</span>
+                &quot;Ocurrió un error inesperado.&quot;,
+<span class="nc" id="L107">                request.getRequestURI(),</span>
+<span class="nc" id="L108">                Map.of()</span>
+        );
+
+<span class="nc" id="L111">        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

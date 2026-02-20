@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VehicleEmissionStrategy.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">carbon-footprint</a> &gt; <a href="index.source.html" class="el_package">com.swnt.carbon.domain.strategy</a> &gt; <span class="el_source">VehicleEmissionStrategy.java</span></div><h1>VehicleEmissionStrategy.java</h1><pre class="source lang-java linenums">package com.swnt.carbon.domain.strategy;
+
+import java.math.BigDecimal;
+import java.math.MathContext;
+
+import com.swnt.carbon.domain.exception.InvalidInputException;
+import com.swnt.carbon.domain.model.CargoWeightTons;
+import com.swnt.carbon.domain.model.DistanceKm;
+import com.swnt.carbon.domain.model.EfficiencyFactor;
+import com.swnt.carbon.domain.model.VehicleType;
+
+public interface VehicleEmissionStrategy {
+
+    VehicleType supportedType();
+
+    BigDecimal baseEmissionFactorKgCo2ePerKm();
+
+    BigDecimal cargoEmissionFactorKgCo2ePerKmPerTon();
+
+    default BigDecimal calculateTotalEmission(
+            DistanceKm distanceKm,
+            CargoWeightTons cargoWeightTons,
+            EfficiencyFactor efficiencyFactor
+    ) {
+<span class="fc bfc" id="L25" title="All 2 branches covered.">                if (distanceKm == null) {</span>
+<span class="fc" id="L26">                        throw new InvalidInputException(&quot;Entrada inválida: 'distanciaKm' es obligatorio para calcular emisiones.&quot;);</span>
+                }
+<span class="fc bfc" id="L28" title="All 2 branches covered.">                if (cargoWeightTons == null) {</span>
+<span class="fc" id="L29">                        throw new InvalidInputException(&quot;Entrada inválida: 'pesoCargaToneladas' es obligatorio para calcular emisiones.&quot;);</span>
+                }
+<span class="fc bfc" id="L31" title="All 2 branches covered.">                if (efficiencyFactor == null) {</span>
+<span class="fc" id="L32">                        throw new InvalidInputException(&quot;Entrada inválida: 'factorEficiencia' es obligatorio para calcular emisiones.&quot;);</span>
+                }
+
+<span class="fc" id="L35">                BigDecimal baseFactor = baseEmissionFactorKgCo2ePerKm();</span>
+<span class="fc" id="L36">                BigDecimal cargoFactor = cargoEmissionFactorKgCo2ePerKmPerTon();</span>
+
+<span class="pc bpc" id="L38" title="2 of 4 branches missed.">                if (baseFactor == null || cargoFactor == null) {</span>
+<span class="nc" id="L39">                        throw new InvalidInputException(&quot;Configuración inválida: los factores de emisión no pueden ser nulos.&quot;);</span>
+                }
+<span class="pc bpc" id="L41" title="1 of 4 branches missed.">                if (baseFactor.compareTo(BigDecimal.ZERO) &lt; 0 || cargoFactor.compareTo(BigDecimal.ZERO) &lt; 0) {</span>
+<span class="fc" id="L42">                        throw new InvalidInputException(&quot;Configuración inválida: los factores de emisión no pueden ser negativos.&quot;);</span>
+                }
+
+<span class="fc" id="L45">        BigDecimal basePlusCargoPerKm = baseFactor</span>
+<span class="fc" id="L46">                .add(cargoFactor.multiply(cargoWeightTons.value(), MathContext.DECIMAL64));</span>
+
+<span class="fc" id="L48">        return distanceKm.value()</span>
+<span class="fc" id="L49">                .multiply(basePlusCargoPerKm, MathContext.DECIMAL64)</span>
+<span class="fc" id="L50">                .multiply(efficiencyFactor.emissionAdjustment(), MathContext.DECIMAL64);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

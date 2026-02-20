@@ -1,0 +1,8 @@
+com\swnt\carbon\domain\service\CarbonFootprintCalculatorTest.class
+com\swnt\carbon\domain\strategy\VehicleEmissionStrategyTest$1.class
+com\swnt\carbon\domain\model\DomainModelHappyPathTest.class
+com\swnt\carbon\domain\strategy\VehicleEmissionStrategyTest.class
+com\swnt\carbon\domain\model\CarbonFootprintInputAndResultTest.class
+com\swnt\carbon\domain\service\InMemoryVehicleEmissionStrategyResolverTest.class
+com\swnt\carbon\domain\model\DomainValueObjectsValidationTest.class
+com\swnt\carbon\domain\service\CarbonFootprintCalculatorErrorHandlingTest.class
